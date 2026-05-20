@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}User Dashboard - Cyber Portal{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h2>Reporter Dashboard</h2>
+            <p style="color: var(--text-muted);">Welcome back, {{ current_user.name }}. Monitor your incident reports below.</p>
+        </div>
+        <a href="{{ url_for('user_submit_report') }}" class="btn btn-primary">
+            <i class="fa-solid fa-plus"></i> Submit Threat Report
+        </a>
+    </div>
+
+    <!-- Status Stat Cards -->
+    <div class="dashboard-grid">
+        <div class="stat-card">
+            <span class="stat-label">Total Submitted</span>
+            <span class="stat-val">{{ stats.Total }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Pending</span>
+            <span class="stat-val Pending">{{ stats.Pending }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Investigating</span>
+            <span class="stat-val Investigating">{{ stats.Investigating }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Resolved</span>
+            <span class="stat-val Resolved">{{ stats.Resolved }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Rejected</span>
+            <span class="stat-val Rejected">{{ stats.Rejected }}</span>
+        </div>
+    </div>
+
+    <!-- Recent Reports Table -->
+    <h3 style="margin-bottom: 1rem;"><i class="fa-solid fa-clock-rotate-left"></i> Recent Submissions</h3>
+    
+    <div class="table-wrapper">
+        {% if reports %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Threat Type</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                        <th>Reported Date</th>
+                        <th style="text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports[:5] %}
+                        <tr>
+                            <td style="font-weight: 600;">{{ report.title }}</td>
+                            <td>{{ report.threat_type.threat_name }}</td>
+                            <td>
+                                <span class="badge badge-sev-{{ report.severity.severity_level | lower }}">
+                                    {{ report.severity.severity_level }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-status-{{ report.status.status_name | lower }}">
+                                    {{ report.status.status_name }}
+                                </span>
+                            </td>
+                            <td>{{ report.report_date | format_datetime }}</td>
+                            <td style="text-align: right;">
+                                <a href="{{ url_for('user_report_detail', report_id=report.report_id) }}" class="btn btn-secondary btn-sm">
+                                    <i class="fa-solid fa-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="padding: 3rem; text-align: center; color: var(--text-muted);">
+                <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                No threat reports submitted yet. Click "Submit Threat Report" to start.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Submit Threat Report - Cyber Portal{% endblock %}
+
+{% block content %}
+<div class="fade-in" style="max-width: 800px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem;">
+        <h2><i class="fa-solid fa-file-circle-exclamation"></i> Submit Threat Report</h2>
+        <p style="color: var(--text-muted);">Provide comprehensive details regarding the cyber threat. Fields marked with * are required.</p>
+    </div>
+
+    <div class="card">
+        <form action="{{ url_for('user_submit_report') }}" method="POST" enctype="multipart/form-data" class="validated-form">
+            <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+            
+            <div class="form-group">
+                <label for="title" class="form-label">Incident Title *</label>
+                <input type="text" id="title" name="title" class="form-control" placeholder="e.g., Suspicious Phishing Campaign targeting finance department" required>
+            </div>
+
+            <div class="details-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                <div class="form-group">
+                    <label for="threat_type_id" class="form-label">Threat Classification *</label>
+                    <select id="threat_type_id" name="threat_type_id" class="form-control" required>
+                        <option value="" disabled selected>Select Threat Type</option>
+                        {% for type in threat_types %}
+                            <option value="{{ type.threat_type_id }}">{{ type.threat_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="severity_id" class="form-label">Initial Severity Assessment *</label>
+                    <select id="severity_id" name="severity_id" class="form-control" required>
+                        <option value="" disabled selected>Select Severity Level</option>
+                        {% for sev in severities %}
+                            <option value="{{ sev.severity_id }}">{{ sev.severity_level }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="reported_url" class="form-label">Reported URL / Domain (Optional)</label>
+                <input type="url" id="reported_url" name="reported_url" class="form-control" placeholder="e.g., https://malicious-phish-link.com">
+            </div>
+
+            <div class="form-group">
+                <label for="description" class="form-label">Detailed Description & Attack Vector *</label>
+                <textarea id="description" name="description" class="form-control" placeholder="Describe the threat, how it was discovered, indicators of compromise (IOCs), and impact." required></textarea>
+            </div>
+
+            <div class="details-block" style="margin-top: 2rem; margin-bottom: 2rem;">
+                <h4 style="margin-bottom: 1rem;"><i class="fa-solid fa-paperclip"></i> Digital Evidence Attachment</h4>
+                
+                <div class="form-group">
+                    <label class="form-label">File Upload (Images, PDF, Docx, Txt - Max 16MB)</label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" name="evidence_file" class="file-upload-input" accept=".jpg,.jpeg,.png,.pdf,.docx,.txt">
+                        <div class="file-upload-text">
+                            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 2rem; margin-bottom: 0.5rem; display: block; color: var(--primary);"></i>
+                            Click to select file or drag it here
+                        </div>
+                        <div class="file-upload-preview"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="evidence_description" class="form-label">Evidence Description (Optional)</label>
+                    <input type="text" id="evidence_description" name="evidence_description" class="form-control" placeholder="e.g., Screenshot of the phishing landing page">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <a href="{{ url_for('user_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-paper-plane"></i> Submit Incident
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Cyber Portal{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper fade-in">
+    <h2 class="form-title"><i class="fa-solid fa-lock"></i> Authentication</h2>
+    
+    <div class="card card-purple">
+        <form action="{{ url_for('login') }}" method="POST" class="validated-form">
+            <!-- Manual CSRF token placeholder or standard hidden input if custom token is used. 
+                 Since the prompt says 'All forms must have CSRF protection using Flask-WTF or manual token',
+                 let's inject a hidden session CSRF token if we generate one manually. -->
+            <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+            
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="enter email address" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="enter password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                <i class="fa-solid fa-right-to-bracket"></i> Sign In
+            </button>
+        </form>
+    </div>
+    
+    <div style="text-align: center; margin-top: 1.5rem;">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            New incident reporter? <a href="{{ url_for('register') }}">Create an account</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

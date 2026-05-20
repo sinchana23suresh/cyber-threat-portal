@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications - Cyber Portal{% endblock %}
+
+{% block content %}
+<div class="fade-in" style="max-width: 800px; margin: 0 auto;">
+    <div style="margin-bottom: 2rem;">
+        <h2><i class="fa-solid fa-bell"></i> Notifications Center</h2>
+        <p style="color: var(--text-muted);">Stay updated with updates on your submitted threat reports.</p>
+    </div>
+
+    {% if notifications %}
+        <div class="notif-list">
+            {% for notif in notifications %}
+                <div id="notif-{{ notif.notification_id }}" class="notif-item {% if notif.is_read %}read{% endif %}">
+                    <div class="notif-content">
+                        <p class="notif-text">{{ notif.message }}</p>
+                        <span class="notif-date"><i class="fa-solid fa-clock"></i> {{ notif.notification_date | format_datetime }}</span>
+                    </div>
+                    {% if not notif.is_read %}
+                        <button class="btn btn-secondary btn-sm mark-read-btn" data-notif-id="{{ notif.notification_id }}">
+                            <i class="fa-solid fa-check"></i> Mark Read
+                        </button>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card" style="text-align: center; padding: 4rem 2rem; color: var(--text-muted);">
+            <i class="fa-solid fa-bell-slash" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+            You have no notifications at this time.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

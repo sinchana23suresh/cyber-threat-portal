@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Visual Analytics - SOC Console{% endblock %}
+
+{% block admin_content %}
+<div class="fade-in">
+    <div style="margin-bottom: 2rem;">
+        <h2>Visual Threat Intelligence & Analytics</h2>
+        <p style="color: var(--text-muted);">Analytical charts mapping incident trends, volume frequencies, and status distributions.</p>
+    </div>
+
+    <!-- 1. Reports over time (Line Chart) -->
+    <div class="details-block" style="height: 380px; margin-bottom: 2rem; display: flex; flex-direction: column;">
+        <h4><i class="fa-solid fa-chart-line"></i> Incident Reports Timeline (Last 7 Days)</h4>
+        <div style="flex: 1; min-height: 0; position: relative; margin-top: 1rem;">
+            <canvas id="overTimeChart"></canvas>
+        </div>
+    </div>
+
+    <!-- 2. Doughnut Breakdown grids -->
+    <div class="analytics-grid">
+        <!-- Severity Breakdown -->
+        <div class="details-block" style="height: 350px; display: flex; flex-direction: column;">
+            <h4><i class="fa-solid fa-triangle-exclamation"></i> Severity Distributions</h4>
+            <div style="flex: 1; min-height: 0; position: relative; margin-top: 1rem;">
+                <canvas id="severityChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Threat Type Breakdown -->
+        <div class="details-block" style="height: 350px; display: flex; flex-direction: column;">
+            <h4><i class="fa-solid fa-shield-virus"></i> Threat Vectors</h4>
+            <div style="flex: 1; min-height: 0; position: relative; margin-top: 1rem;">
+                <canvas id="threatTypeChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Status Breakdown -->
+        <div class="details-block" style="height: 350px; display: flex; flex-direction: column;">
+            <h4><i class="fa-solid fa-circle-check"></i> Mitigation Status</h4>
+            <div style="flex: 1; min-height: 0; position: relative; margin-top: 1rem;">
+                <canvas id="statusChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Timeline over time
+        const otLabels = {{ over_time_stats.keys() | list | tojson }};
+        const otData = {{ over_time_stats.values() | list | tojson }};
+        CyberPortal.createLineChart('overTimeChart', 'Incident Volume', otLabels, otData);
+
+        // Severity Breakdown
+        const sevLabels = {{ severity_stats.keys() | list | tojson }};
+        const sevData = {{ severity_stats.values() | list | tojson }};
+        // Low, Medium, High, Critical colors
+        const sevColors = [
+            'rgba(16, 185, 129, 0.4)',  // Low: Green
+            'rgba(245, 158, 11, 0.4)',  // Medium: Yellow
+            'rgba(249, 115, 22, 0.4)',   // High: Orange
+            'rgba(239, 68, 68, 0.4)'    // Critical: Red
+        ];
+        CyberPortal.createDoughnutChart('severityChart', sevLabels, sevData, sevColors);
+
+        // Threat Type Breakdown
+        const ttLabels = {{ threat_type_stats.keys() | list | tojson }};
+        const ttData = {{ threat_type_stats.values() | list | tojson }};
+        const ttColors = [
+            'rgba(0, 212, 255, 0.4)',   // Phishing: Cyan
+            'rgba(124, 58, 237, 0.4)',  // Malware: Purple
+            'rgba(236, 72, 153, 0.4)',  // Ransomware: Pink
+            'rgba(14, 165, 233, 0.4)'   // Data Breach: Light Blue
+        ];
+        CyberPortal.createDoughnutChart('threatTypeChart', ttLabels, ttData, ttColors);
+
+        // Status Breakdown
+        const statLabels = {{ status_stats.keys() | list | tojson }};
+        const statData = {{ status_stats.values() | list | tojson }};
+        // Pending, Investigating, Resolved, Rejected
+        const statColors = [
+            'rgba(245, 158, 11, 0.4)',  // Pending: Yellow
+            'rgba(59, 130, 246, 0.4)',  // Investigating: Blue
+            'rgba(16, 185, 129, 0.4)',  // Resolved: Green
+            'rgba(239, 68, 68, 0.4)'    // Rejected: Red
+        ];
+        CyberPortal.createDoughnutChart('statusChart', statLabels, statData, statColors);
+    });
+</script>
+{% endblock %}

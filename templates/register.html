@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - Cyber Portal{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper fade-in">
+    <h2 class="form-title"><i class="fa-solid fa-user-plus"></i> Register Analyst</h2>
+    
+    <div class="card">
+        <form action="{{ url_for('register') }}" method="POST" class="validated-form">
+            <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+            
+            <div class="form-group">
+                <label for="name" class="form-label">Full Name</label>
+                <input type="text" id="name" name="name" class="form-control" placeholder="e.g., Jane Doe" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email" class="form-label">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="e.g., jane@example.com" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone" class="form-label">Phone Number</label>
+                <input type="tel" id="phone" name="phone" class="form-control" placeholder="e.g., +15551234" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="choose a secure password" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                <i class="fa-solid fa-user-check"></i> Register Account
+            </button>
+        </form>
+    </div>
+    
+    <div style="text-align: center; margin-top: 1.5rem;">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Already have an account? <a href="{{ url_for('login') }}">Sign In</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

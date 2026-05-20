@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Cyber Threat Reporting & Analysis Portal{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-glow"></div>
+    <h1>Report. Analyze. Protect.</h1>
+    <p>
+        The decentralized portal for real-time cyber threat submission, severity assessment, 
+        and administrative response management. Help secure our infrastructure by reporting incidents instantly.
+    </p>
+    <div class="cta-group">
+        {% if current_user.is_authenticated %}
+            {% if current_user.__class__.__name__ == 'Admin' %}
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary"><i class="fa-solid fa-chart-line"></i> Admin Dashboard</a>
+            {% else %}
+                <a href="{{ url_for('user_submit_report') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Report a Threat</a>
+                <a href="{{ url_for('user_dashboard') }}" class="btn btn-secondary"><i class="fa-solid fa-circle-user"></i> My Dashboard</a>
+            {% endif %}
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary"><i class="fa-solid fa-triangle-exclamation"></i> Report a Threat</a>
+            <a href="{{ url_for('login') }}" class="btn btn-secondary"><i class="fa-solid fa-user-shield"></i> Admin Login</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="features-grid">
+    <div class="card">
+        <div class="card-icon">
+            <i class="fa-solid fa-file-shield"></i>
+        </div>
+        <h3>1. Incident Reporting</h3>
+        <p>
+            Securely submit detailed reports of active threat vectors including malware signatures, 
+            phishing domains, and zero-day breaches. Upload digital evidence files to assist analyst reviews.
+        </p>
+    </div>
+    
+    <div class="card card-purple">
+        <div class="card-icon">
+            <i class="fa-solid fa-chart-bar"></i>
+        </div>
+        <h3>2. Real-Time Analytics</h3>
+        <p>
+            Gain granular intelligence through threat type groupings, geographic vector frequencies, 
+            and temporal trends. Visualized dynamically using interactive charting interfaces.
+        </p>
+    </div>
+    
+    <div class="card">
+        <div class="card-icon">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3>3. Active Mitigation</h3>
+        <p>
+            Track administrative actions and investigation logs as security administrators review 
+            entries, coordinate remediation, update incident statuses, and notify reporters instantly.
+        </p>
+    </div>
+</div>
+{% endblock %}

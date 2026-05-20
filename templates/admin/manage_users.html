@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users - SOC Control{% endblock %}
+
+{% block admin_content %}
+<div class="fade-in">
+    <div style="margin-bottom: 2rem;">
+        <h2>User Management Directory</h2>
+        <p style="color: var(--text-muted);">View and audit registered analyst accounts with access to the threat reporting system.</p>
+    </div>
+
+    <div class="table-wrapper">
+        <div class="table-controls">
+            <div style="flex: 1; min-width: 250px;">
+                <input type="text" id="table-search" class="form-control" placeholder="Search analysts by name, email, or phone number...">
+            </div>
+        </div>
+
+        {% if users %}
+            <table class="table filterable-table">
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>System Role</th>
+                        <th>Registered Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                        <tr>
+                            <td style="font-family: var(--font-heading); color: var(--primary);">#{{ u.user_id }}</td>
+                            <td style="font-weight: 600;">{{ u.name }}</td>
+                            <td>{{ u.email }}</td>
+                            <td>{{ u.phone if u.phone else 'Not provided' }}</td>
+                            <td>
+                                <span class="badge badge-role badge-role-user">
+                                    {{ u.role }}
+                                </span>
+                            </td>
+                            <td>{{ u.created_at | format_datetime }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p style="color: var(--text-muted); padding: 3rem; text-align: center;">No registered user accounts found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

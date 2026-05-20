@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}500 - Internal Server Breach{% endblock %}
+
+{% block content %}
+<div class="error-container fade-in">
+    <div class="error-code" style="color: var(--warning); text-shadow: 0 0 30px rgba(245, 158, 11, 0.3);">500</div>
+    <h2 style="font-family: var(--font-heading); font-size: 1.8rem; margin-bottom: 1rem;">
+        <i class="fa-solid fa-bug"></i> Internal System Failure
+    </h2>
+    <p class="error-message">
+        The server encountered an internal configuration conflict and was unable to fulfill your request. 
+        SOC engineers have been alerted of this anomaly.
+    </p>
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">
+        <i class="fa-solid fa-house"></i> Return to Safe Zone
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Cyber Portal{% endblock %}
+
+{% block admin_content %}
+<div class="fade-in">
+    <div style="margin-bottom: 2rem;">
+        <h2>Security Operations Center (SOC) Overview</h2>
+        <p style="color: var(--text-muted);">Overview of threat incidents, system logs, and metric distribution.</p>
+    </div>
+
+    <!-- Administrative Statistics Cards -->
+    <div class="dashboard-grid">
+        <div class="stat-card">
+            <span class="stat-label">Total Incidents</span>
+            <span class="stat-val">{{ stats.Total }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Pending Review</span>
+            <span class="stat-val Pending">{{ stats.Pending }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Investigating</span>
+            <span class="stat-val Investigating">{{ stats.Investigating }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Resolved</span>
+            <span class="stat-val Resolved">{{ stats.Resolved }}</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-label">Rejected</span>
+            <span class="stat-val Rejected">{{ stats.Rejected }}</span>
+        </div>
+    </div>
+
+    <!-- Charts and Table Container -->
+    <div class="analytics-grid" style="margin-bottom: 2rem;">
+        <!-- Recent Table -->
+        <div class="details-block" style="flex: 2;">
+            <h4 style="margin-bottom: 1rem;"><i class="fa-solid fa-bell"></i> Recent Alerts</h4>
+            <div class="table-wrapper" style="margin-bottom: 0; border: none; border-radius: 0;">
+                {% if reports %}
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Reporter</th>
+                                <th>Incident Title</th>
+                                <th>Severity</th>
+                                <th>Status</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for report in reports[:5] %}
+                                <tr>
+                                    <td>{{ report.user.name }}</td>
+                                    <td style="font-weight: 600; max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                        {{ report.title }}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-sev-{{ report.severity.severity_level | lower }}">
+                                            {{ report.severity.severity_level }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-status-{{ report.status.status_name | lower }}">
+                                            {{ report.status.status_name }}
+                                        </span>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <a href="{{ url_for('admin_report_detail', report_id=report.report_id) }}" class="btn btn-secondary btn-sm">
+                                            <i class="fa-solid fa-magnifying-glass"></i> Analyze
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p style="color: var(--text-muted); padding: 2rem; text-align: center;">No threats reported in the system.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Threat Type bar chart -->
+        <div class="details-block" style="flex: 1; height: 350px; display: flex; flex-direction: column;">
+            <h4><i class="fa-solid fa-chart-bar"></i> Threat Vectors</h4>
+            <div style="flex: 1; min-height: 0; position: relative; margin-top: 1rem;">
+                <canvas id="threatTypeChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const labels = {{ threat_type_stats.keys() | list | tojson }};
+        const data = {{ threat_type_stats.values() | list | tojson }};
+        CyberPortal.createBarChart('threatTypeChart', 'Incident Volume', labels, data);
+    });
+</script>
+{% endblock %}

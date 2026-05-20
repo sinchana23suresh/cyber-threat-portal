@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Details - Cyber Portal{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div style="margin-bottom: 2rem;">
+        <a href="{{ url_for('user_my_reports') }}" class="btn btn-secondary btn-sm" style="margin-bottom: 1rem;">
+            <i class="fa-solid fa-arrow-left"></i> Back to My Reports
+        </a>
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+            <h2>{{ report.title }}</h2>
+            <div>
+                <span class="badge badge-status-{{ report.status.status_name | lower }}" style="font-size: 0.9rem; padding: 0.4rem 1rem;">
+                    Status: {{ report.status.status_name }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div class="details-grid">
+        <!-- Main details -->
+        <div style="flex: 2; display: flex; flex-direction: column; gap: 1.5rem;">
+            <div class="details-block">
+                <h4><i class="fa-solid fa-align-left"></i> Description & Attack Details</h4>
+                <p style="white-space: pre-wrap; font-size: 0.95rem; margin-top: 1rem;">{{ report.description }}</p>
+            </div>
+
+            <!-- Evidence Section -->
+            <div class="details-block">
+                <h4><i class="fa-solid fa-paperclip"></i> Digital Evidence ({{ report.evidence_items | length }})</h4>
+                <div style="margin-top: 1rem;">
+                    {% if report.evidence_items %}
+                        <ul class="evidence-list">
+                            {% for item in report.evidence_items %}
+                                <li class="evidence-item">
+                                    <div style="display: flex; align-items: center; gap: 1rem;">
+                                        {% if 'image' in item.file_type %}
+                                            <i class="fa-solid fa-file-image" style="color: var(--primary); font-size: 1.5rem;"></i>
+                                        {% elif 'pdf' in item.file_type %}
+                                            <i class="fa-solid fa-file-pdf" style="color: var(--danger); font-size: 1.5rem;"></i>
+                                        {% else %}
+                                            <i class="fa-solid fa-file-lines" style="color: var(--text-muted); font-size: 1.5rem;"></i>
+                                        {% endif %}
+                                        <div>
+                                            <a href="{{ url_for('static', filename='uploads/' + item.file_path) }}" target="_blank" style="font-weight: 600;">
+                                                View Evidence Document
+                                            </a>
+                                            {% if item.description %}
+                                                <p style="font-size: 0.8rem; color: var(--text-muted);">{{ item.description }}</p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <span style="font-size: 0.75rem; color: var(--text-muted);">{{ item.upload_date | format_datetime }}</span>
+                                </li>
+                                {% if 'image' in item.file_type %}
+                                    <div style="margin-top: 0.5rem; margin-bottom: 1.5rem;">
+                                        <img src="{{ url_for('static', filename='uploads/' + item.file_path) }}" alt="Evidence Image" style="max-width: 100%; max-height: 250px; border-radius: 6px; border: 1px solid var(--border-color);">
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">No digital evidence files attached to this report.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Meta/Actions -->
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 1.5rem;">
+            <div class="details-block">
+                <h4><i class="fa-solid fa-circle-info"></i> Report Meta Information</h4>
+                <div style="margin-top: 1rem;">
+                    <div class="meta-item">
+                        <span class="meta-label">Threat Type</span>
+                        <span class="meta-value">{{ report.threat_type.threat_name }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Severity Level</span>
+                        <span class="meta-value">
+                            <span class="badge badge-sev-{{ report.severity.severity_level | lower }}">
+                                {{ report.severity.severity_level }}
+                            </span>
+                        </span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Reported URL</span>
+                        <span class="meta-value">
+                            {% if report.reported_url %}
+                                <a href="{{ report.reported_url }}" target="_blank" style="word-break: break-all;">
+                                    {{ report.reported_url }}
+                                </a>
+                            {% else %}
+                                <span style="color: var(--text-muted); font-style: italic;">None</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Created Date</span>
+                        <span class="meta-value">{{ report.report_date | format_datetime }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Last Updated</span>
+                        <span class="meta-value">{{ report.updated_at | format_datetime }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Investigation / Action Log -->
+            <div class="details-block">
+                <h4><i class="fa-solid fa-user-shield"></i> Administration Log</h4>
+                <div style="margin-top: 1rem;">
+                    {% if report.actions.all() %}
+                        <div class="action-timeline">
+                            {% for action in report.actions.all() %}
+                                <div class="timeline-item">
+                                    <div class="timeline-date">{{ action.action_date | format_datetime }}</div>
+                                    <div class="timeline-content">
+                                        <p style="font-weight: 600; color: var(--primary); font-size: 0.85rem;">
+                                            <i class="fa-solid fa-circle-chevron-right"></i> {{ action.action_taken }}
+                                        </p>
+                                        {% if action.remarks %}
+                                            <p style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--text-muted); font-style: italic;">
+                                                "{{ action.remarks }}"
+                                            </p>
+                                        {% endif %}
+                                        <p style="font-size: 0.75rem; text-align: right; color: var(--text-muted); margin-top: 0.5rem;">
+                                            By: {{ action.admin.name }}
+                                        </p>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="color: var(--text-muted); font-size: 0.9rem; font-style: italic;">
+                            Awaiting analysis. No administrative actions recorded.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

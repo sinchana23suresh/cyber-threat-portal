@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cyber Threat Portal{% endblock %}</title>
+    <!-- CSRF protection meta token -->
+    <meta name="csrf-token" content="{{ session.csrf_token }}">
+    <!-- Font Awesome for sleek cybersecurity icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for admin analytics dashboards -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="nav-brand">
+            <i class="fa-solid fa-shield-halved"></i> CYBER PORTAL
+        </a>
+        <ul class="nav-links">
+            <li><a href="{{ url_for('index') }}" class="nav-link {% if request.path == '/' %}active{% endif %}">Home</a></li>
+            
+            {% if current_user.is_authenticated %}
+                {% if current_user.__class__.__name__ == 'Admin' %}
+                    <li><a href="{{ url_for('admin_dashboard') }}" class="nav-link {% if '/admin/dashboard' in request.path %}active{% endif %}">Dashboard</a></li>
+                    <li><a href="{{ url_for('admin_reports') }}" class="nav-link {% if '/admin/reports' in request.path %}active{% endif %}">All Reports</a></li>
+                    <li><a href="{{ url_for('admin_users') }}" class="nav-link {% if '/admin/users' in request.path %}active{% endif %}">Manage Users</a></li>
+                    <li><a href="{{ url_for('admin_analytics') }}" class="nav-link {% if '/admin/analytics' in request.path %}active{% endif %}">Analytics</a></li>
+                    <li><span class="badge badge-role badge-role-admin">Admin</span></li>
+                    <li><a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm confirm-action" data-confirm-message="Are you sure you want to log out?"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('user_dashboard') }}" class="nav-link {% if '/user/dashboard' in request.path %}active{% endif %}">Dashboard</a></li>
+                    <li><a href="{{ url_for('user_submit_report') }}" class="nav-link {% if '/user/submit-report' in request.path %}active{% endif %}">Submit Report</a></li>
+                    <li><a href="{{ url_for('user_my_reports') }}" class="nav-link {% if '/user/my-reports' in request.path %}active{% endif %}">My Reports</a></li>
+                    
+                    <!-- Notification Bell with Badge -->
+                    <li>
+                        <a href="{{ url_for('user_notifications') }}" class="nav-link {% if '/user/notifications' in request.path %}active{% endif %}" title="Notifications">
+                            <i class="fa-solid fa-bell notif-bell">
+                                {% if unread_notif_count and unread_notif_count > 0 %}
+                                    <span class="notif-badge">{{ unread_notif_count }}</span>
+                                {% endif %}
+                            </i>
+                        </a>
+                    </li>
+                    <li><span class="badge badge-role badge-role-user">User</span></li>
+                    <li><a href="{{ url_for('logout') }}" class="btn btn-secondary btn-sm confirm-action" data-confirm-message="Are you sure you want to log out?"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+                {% endif %}
+            {% else %}
+                <li><a href="{{ url_for('login') }}" class="nav-link {% if '/login' in request.path %}active{% endif %}">Login</a></li>
+                <li><a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Register</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="fade-in">
+        {% if current_user.is_authenticated and current_user.__class__.__name__ == 'Admin' %}
+            <!-- Admin Layout with Sidebar -->
+            <div class="app-layout">
+                <aside class="sidebar">
+                    <ul class="sidebar-menu">
+                        <li class="sidebar-item {% if request.path == '/admin/dashboard' %}active{% endif %}">
+                            <a href="{{ url_for('admin_dashboard') }}"><i class="fa-solid fa-chart-line"></i> Overview</a>
+                        </li>
+                        <li class="sidebar-item {% if request.path == '/admin/reports' %}active{% endif %}">
+                            <a href="{{ url_for('admin_reports') }}"><i class="fa-solid fa-triangle-exclamation"></i> Threat Reports</a>
+                        </li>
+                        <li class="sidebar-item {% if request.path == '/admin/users' %}active{% endif %}">
+                            <a href="{{ url_for('admin_users') }}"><i class="fa-solid fa-users"></i> Registered Users</a>
+                        </li>
+                        <li class="sidebar-item {% if request.path == '/admin/analytics' %}active{% endif %}">
+                            <a href="{{ url_for('admin_analytics') }}"><i class="fa-solid fa-chart-pie"></i> Visual Analytics</a>
+                        </li>
+                    </ul>
+                </aside>
+                <main class="app-content">
+                    <!-- Flash Messages Inside Admin Layout -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            <div class="flash-messages">
+                                {% for category, message in messages %}
+                                    <div class="flash-message flash-{{ category }}">
+                                        <span>{{ message }}</span>
+                                        <span class="flash-close">&times;</span>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    {% block admin_content %}{% endblock %}
+                </main>
+            </div>
+        {% else %}
+            <!-- Default Layout for Users and Guests -->
+            <div class="container">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages">
+                            {% for category, message in messages %}
+                                <div class="flash-message flash-{{ category }}">
+                                    <span>{{ message }}</span>
+                                    <span class="flash-close">&times;</span>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Custom Script File -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

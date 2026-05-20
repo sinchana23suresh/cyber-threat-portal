@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}All Reports - SOC Console{% endblock %}
+
+{% block admin_content %}
+<div class="fade-in">
+    <div style="margin-bottom: 2rem;">
+        <h2>Threat Database Control Room</h2>
+        <p style="color: var(--text-muted);">Inspect, search, and filter all incident reports submitted by reporters.</p>
+    </div>
+
+    <!-- Filter Toolbar -->
+    <div class="table-wrapper">
+        <div class="table-controls">
+            <div style="flex: 1; min-width: 250px;">
+                <input type="text" id="table-search" class="form-control" placeholder="Search reports by title, description, or reporter...">
+            </div>
+            
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <select id="filter-type" class="form-control" style="width: auto;">
+                    <option value="">All Threat Types</option>
+                    {% for type in threat_types %}
+                        <option value="{{ type.threat_name }}">{{ type.threat_name }}</option>
+                    {% endfor %}
+                </select>
+
+                <select id="filter-severity" class="form-control" style="width: auto;">
+                    <option value="">All Severities</option>
+                    {% for sev in severities %}
+                        <option value="{{ sev.severity_level }}">{{ sev.severity_level }}</option>
+                    {% endfor %}
+                </select>
+
+                <select id="filter-status" class="form-control" style="width: auto;">
+                    <option value="">All Statuses</option>
+                    {% for status in statuses %}
+                        <option value="{{ status.status_name }}">{{ status.status_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        {% if reports %}
+            <table class="table filterable-table">
+                <thead>
+                    <tr>
+                        <th>Reporter</th>
+                        <th>Title</th>
+                        <th>Classification</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                        <th>Submitted Date</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                        <tr data-status="{{ report.status.status_name }}" 
+                            data-severity="{{ report.severity.severity_level }}" 
+                            data-type="{{ report.threat_type.threat_name }}">
+                            <td style="font-weight: 500;">
+                                <div>{{ report.user.name }}</div>
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">{{ report.user.email }}</span>
+                            </td>
+                            <td style="font-weight: 600; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                {{ report.title }}
+                            </td>
+                            <td>{{ report.threat_type.threat_name }}</td>
+                            <td>
+                                <span class="badge badge-sev-{{ report.severity.severity_level | lower }}">
+                                    {{ report.severity.severity_level }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-status-{{ report.status.status_name | lower }}">
+                                    {{ report.status.status_name }}
+                                </span>
+                            </td>
+                            <td>{{ report.report_date | format_datetime }}</td>
+                            <td style="text-align: right;">
+                                <a href="{{ url_for('admin_report_detail', report_id=report.report_id) }}" class="btn btn-primary btn-sm">
+                                    <i class="fa-solid fa-magnifying-glass"></i> Analyze
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div style="padding: 4rem 2rem; text-align: center; color: var(--text-muted);">
+                <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                No threat reports found in the system.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
